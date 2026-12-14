@@ -10,25 +10,27 @@ Una tarjeta por vez, con los pasos en orden y **un solo botón grande que avanza
 
 1. **Copiar «creadora»** → la pega en Flow con Ctrl+V (una por cada referencia: creadora, producto…).
 2. **Copiar el prompt** → lo pega y genera en vertical 9:16.
-3. **Traé la que te gustó** → en Flow, clic derecho sobre la imagen → «Copiar imagen», y en el centro de control
-   **Ctrl+V**. O la descarga y la **arrastra** a la página. Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
-   (copia en `aprobadas/`) y la tarjeta se marca hecha. Pasa sola a la siguiente.
+3. **Traé la que te gustó** → en Flow toca **«Descargar»** en la imagen y **entra sola a la tarjeta abierta** (el centro de control mira la carpeta Descargas; se cambia con «Cambiar carpeta»). También puede arrastrarla
+   a la página. (En Flow no existe «copiar imagen»: por eso se descarga.) Si entró una que no era: «Quitar la última».
+   Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
+   (copia en `aprobadas/`) y la tarjeta se marca hecha. Puede bajar más de una; pasa a la siguiente con el botón grande.
 
-Arriba: **«Abrir Flow al costado»** abre Flow en una ventana a la derecha, para copiar de un lado y pegar del otro
-sin cambiar de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
-El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y si quiere
-arrastra el .mp4 → queda en `videos/<ID>.mp4`.
+Arriba: **«Abrir Flow con el control flotante»** abre Flow y deja un panel chico **siempre encima** (el control flotante), con el botón
+de copiar y la zona para pegar: la persona trabaja en Flow y no cambia de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
+El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y al descargar el
+clip queda solo en `videos/<ID>.mp4`. Para videos conviene el control flotante: copia y pega sin salir de Flow.
 
-**Ya no hace falta Descargas ni `entrantes/`**: lo que la persona pega o arrastra llega directo a su tarjeta.
+**No hay que mover nada a mano**: lo que la persona descarga mientras tiene abierta la vista «Una por una» llega directo
+a la tarjeta abierta (imágenes en Generar, videos en Videos). El original queda en Descargas.
 
 ## Circuito
 
 1. Paso 1 (`entender.md`) confirmado y tanda escrita con las plantillas de `plantillas.md`.
 2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → arma `tarjetas.json` e imprime el link (`&vista=tarjetas`).
 3. Pasarle el link y decirle, tal cual (corto):
-   - «Abrí el centro de control y tocá "Abrir Flow al costado". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
+   - «Abrí el centro de control y tocá "Abrir Flow con el control flotante". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
    - «Apretá el botón grande (o la barra espaciadora): copia lo que hay que pegar en Flow, en orden. Pegás con Ctrl+V.»
-   - «Cuando sale la que te gusta: clic derecho → "Copiar imagen", y en el centro de control Ctrl+V. Pasa sola a la siguiente.»
+   - «Cuando sale la que te gusta, tocá Descargar en Flow: entra sola a la tarjeta. Después apretá el botón grande para la siguiente.»
    - «Cuando termines todas, decime "listo".»
 4. Con el «listo»: armar la hoja (`hoja.py` sobre `sb/`) y revisar con REGLAS.md (manos, etiqueta legible, que no se
    vea el celular, lugar, luz). Si una falla, corregir el prompt de esa tarjeta (mismo id: se marca «Corregido ·
@@ -46,7 +48,7 @@ Mirar `"$PY" "$H/modo.py"` → la línea «Higgsfield»:
 
 - **`manual`** (por defecto en Director Ascent Manual): la POLA MADRE es una tarjeta para **Higgsfield → Soul**.
   En la tanda, ese prompt lleva `"donde": "higgsfield"` y ninguna referencia (plantilla A de `plantillas.md`).
-  La tarjeta muestra «Abrir Higgsfield al costado»; la persona pega el prompt en Soul (vertical 9:16, 4 imágenes),
+  La tarjeta muestra «Abrir Higgsfield con el control flotante»; la persona pega el prompt en Soul (vertical 9:16, 4 imágenes),
   copia la que le gusta y la pega en la tarjeta. Esa imagen se copia como `creadora.jpg` en la carpeta del trabajo
   **antes** de escribir el resto de la tanda.
 - **`conectado`**: la genera Claude con el conector (`higgsfield.md`), con la comprobación de `balance` de SKILL.md.

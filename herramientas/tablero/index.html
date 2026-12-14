@@ -306,6 +306,38 @@ body.enpaso .hero .h1w{margin:2px 0 4px}
 body.enpaso .pasos{margin-bottom:14px}
 body.enpaso .paso{padding:9px 14px}
 body.enpaso .paso small{display:none}
+.fc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute);line-height:1.35}
+.fc-dl span{flex:1;min-width:160px}
+.fc-dl b{color:var(--ink2);font-weight:600}
+.fc-dl i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:dlp 1.6s ease-in-out infinite}
+@keyframes dlp{50%{opacity:.25}}
+.fc-dl button{border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--ink2);font-size:11.5px}
+/* control flotante (ventana siempre encima de Flow) */
+body.mini{overflow:auto;background:var(--bg);padding:10px}
+body.mini.soltando{outline:3px dashed var(--ok);outline-offset:-6px}
+.mn{display:grid;gap:9px}
+.mn-cab{display:flex;align-items:baseline;gap:8px}
+.mn-cab i{flex:1}
+.mn-id{font:900 26px/1 var(--disp);font-stretch:80%}
+.mn-cab small{color:var(--mute);font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.mn-cab button{border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--ink2)}
+.mn-tit{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mn-tit b{color:var(--warn);font-weight:600}
+.mn-pasos{display:flex;gap:6px;flex-wrap:wrap}
+.mn-pasos button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:4px 8px 4px 4px;font:600 11px/1 var(--mono);color:var(--ink2);background:var(--bg2)}
+.mn-pasos button span{padding-left:4px}
+.mn-pasos img{width:22px;height:32px;object-fit:contain;background:#fff;border-radius:4px}
+.mn-pasos button.on{border-color:var(--ink);color:var(--ink)}
+.mn-pasos button.ok{color:var(--ok);border-color:rgba(95,211,154,.35)}
+.mn-sig{border-radius:13px;padding:16px 12px;font-size:15px;font-weight:600;display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
+.mn-sig kbd{font:600 9.5px/1 var(--mono);text-transform:uppercase;border:1px solid currentColor;border-radius:5px;padding:3px 5px;opacity:.55}
+.mn-zona{display:flex;gap:10px;align-items:center;border:2px dashed var(--line2);border-radius:13px;padding:10px;min-height:92px;color:var(--mute);font-size:12px;line-height:1.35;background:var(--bg2)}
+.mn-zona.on{border-color:var(--ok)}
+.mn-zona b{color:var(--ink);font-weight:600}
+.mn-zona img{width:46px;height:82px;object-fit:cover;border-radius:7px;flex:none}
+.mn-pie{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--mute);font-size:11.5px}
+.mn-pie span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-pie button{flex:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;color:var(--ink2);font-size:11.5px}
 /* cuadrícula (por defecto) para Generar y Videos · 12-12 Jeis */
 .tjl.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;border:0;border-radius:0}
 .tjl.grid .tj{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
@@ -528,7 +560,7 @@ async function api(u, cuerpo) {
   const r = await fetch(u, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)} : {cache: 'no-store'});
   return r.json();
 }
-const aviso = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), 3400); };
+const aviso = t => { S.miniMsg = t; const mm = S.pip && S.pip.document.getElementById('mnmsg'); if (mm) mm.textContent = t; const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), 3400); };
 const corta = c => { const p = c.split(/[\\/]/).filter(Boolean); return p.length > 3 ? '…/' + p.slice(-3).join('/') : c; };
 const reloj = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const hora = ts => new Date(ts * 1000).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit'});
@@ -800,8 +832,10 @@ function compacta() { return false; }
 function enGrilla() { try { return localStorage.sfGrilla !== '0'; } catch (e) { return true; } }
 function alternarGrilla() { try { localStorage.sfGrilla = enGrilla() ? '0' : '1'; } catch (e) {} }
 const promptDe = id => S.pc.grupos.flatMap(g => g.prompts).find(p => p.id === id);
+const ventana = () => S.pip && S.pip.document.hasFocus() ? S.pip : window;   // el portapapeles pide la ventana con foco
 async function copiarTexto(t) {
-  try { await navigator.clipboard.writeText(t); return true; }
+  const w = ventana(), document = w.document;
+  try { await w.navigator.clipboard.writeText(t); return true; }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
@@ -815,7 +849,9 @@ async function copiarImagen(rutaImg) {
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
   c.getContext('2d').drawImage(im, 0, 0);
   const png = await new Promise(r => c.toBlob(r, 'image/png'));
-  await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+  const w = ventana();
+  await Promise.race([w.navigator.clipboard.write([new w.ClipboardItem({'image/png': png})]),
+    new Promise((_, no) => setTimeout(() => no(new Error('el navegador no respondió')), 5000))]);  // nunca queda colgado
 }
 async function accionPrompt(id, cual, boton) {
   const p = promptDe(id); if (!p) return;
@@ -874,12 +910,12 @@ function pintarFoco(tipo) {
   if (ultima) zona = `<span class="marca">Guardada · ${esc(nombreRef(ultima.ruta))}</span><img alt="" src="/m/${S.t}/${ruta(ultima.ruta)}?w=900&m=${ultima.m}">`;
   else if (clips.length) zona = `<span class="marca">Guardado · videos/${esc(clips[clips.length - 1])}</span><video src="/f/${S.t}/videos/${encodeURIComponent(clips[clips.length - 1])}" muted loop autoplay playsinline></video>`;
   else if (!img && p.imagen) zona = `<span class="marca">Primer cuadro</span><img alt="" src="/m/${S.t}/${ruta(p.imagen)}?w=900&m=${p.im}">`;
-  else zona = `<div class="vacia"><strong>${img ? 'Pegá acá la que te gustó' : 'Soltá acá el clip'}</strong>${img ? 'Ctrl+V o arrastrala' : 'arrastrá el .mp4 que bajaste'}</div>`;
+  else zona = `<div class="vacia"><strong>${img ? 'Descargá en Flow la que te gustó' : 'Descargá el clip en Flow'}</strong>${S.dl.on ? 'entra sola acá' : 'y arrastrala acá'}</div>`;
   const cuenta = n => n > 1 ? `<div class="fc-mas">${img ? fotos.slice(0, -1).map(x => `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">`).join('') : ''} ${n} guardad${img ? 'as' : 'os'} para ${esc(p.id)}</div>` : '';
   const sig = S.paso < pasos.length ? esc(pasos[S.paso].txt) + ' <kbd>Espacio</kbd>' : (p.hecho ? 'Siguiente →' : (img ? 'Hecha, siguiente →' : 'Hecho, siguiente →')) + ' <kbd>Espacio</kbd>';
   v.innerHTML = `<div class="fc-cab"><b>${d.hechos}/${d.total}</b>
-      <div class="fc-tit"><strong>${img ? 'Generá cada imagen' : 'Generá cada clip'}</strong><small>Abrí ${donde} al costado: así copiás de acá y pegás allá sin cambiar de ventana.</small></div>
-      <button class="fc-b" data-abrir="${higgs ? 'higgs' : 'flow'}">Abrir ${donde} al costado ↗</button>
+      <div class="fc-tit"><strong>${img ? 'Generá cada imagen' : 'Generá cada clip'}</strong><small>${S.pip ? 'El control flotante está abierto: trabajá en ' + donde + ' y usalo desde ahí.' : 'Abrí ' + donde + ' con el control flotante: queda siempre encima, copiás y pegás sin cambiar de ventana.'}</small></div>
+      <button class="fc-b" data-mini="${higgs ? 'higgs' : 'flow'}">Abrir ${donde} con el control flotante ↗</button>
       <button class="fc-b sec" data-foco="0">Ver todas</button></div>
     <div class="fc-barra"><i style="width:${d.total ? 100 * d.hechos / d.total : 0}%"></i></div>
     <div class="fc-tira">${ps.map(x => `<button data-ir="${esc(x.id)}" class="${x === p ? 'on' : ''}${x.hecho ? ' ok' : ''}${x.corregido ? ' corr' : ''}">${x.hecho ? '✓ ' : ''}${esc(x.id)}</button>`).join('')}</div>
@@ -891,15 +927,16 @@ function pintarFoco(tipo) {
         ${p.corregido ? '<p class="fc-corr">Claude lo corrigió: copiá el prompt de nuevo</p>' : ''}
         <ol class="fc-pasos">${pasos.map((x, i) => `<li class="${i < S.paso ? 'hecho' : ''}${i === S.paso ? ' ahora' : ''}"><button data-hacer="${i}"><i>${i < S.paso ? '✓' : i + 1}</i>${x.k === 'img' ? `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">` : ''}<span><strong>${x.txt}</strong><small>${x.ayuda}</small></span></button></li>`).join('')}
           <li class="${S.paso >= pasos.length ? 'ahora' : ''}${(fotos.length || clips.length) ? ' hecho' : ''}"><div class="fc-soltar"><i>${(fotos.length || clips.length) ? '✓' : pasos.length + 1}</i><span><strong>${img ? 'Traé la que te gustó' : 'Traé el clip (si querés)'}</strong><small>${img
-            ? 'En ' + donde + ': clic derecho sobre la imagen → «Copiar imagen» y acá Ctrl+V. O descargala y arrastrala acá.'
-            : 'Bajalo de Flow y arrastralo acá: queda en la carpeta «videos» como ' + esc(p.id) + '.mp4.'}</small></span></div></li></ol>
+            ? 'En ' + donde + ' tocá «Descargar» en la imagen: ' + (S.dl.on ? 'entra sola a esta tarjeta.' : 'después arrastrala acá.')
+            : 'Descargalo en Flow: ' + (S.dl.on ? 'entra solo' : 'arrastralo acá y queda') + ' en la carpeta «videos» como ' + esc(p.id) + '.mp4.'}</small></span></div></li></ol>
         <div class="fc-acc"><button class="btn fc-sig" data-sig="1">${sig}</button><button class="fc-b sec" data-mover="-1" title="Anterior (←)">←</button><button class="fc-b sec" data-mover="1" title="Siguiente (→)">→</button></div>
         <details class="fc-prompt"${S.verPrompt ? ' open' : ''}><summary>Ver el prompt</summary><pre>${esc(p.bonito || p.texto)}</pre></details>
       </div>
-      <div class="fc-der"><div class="fc-zona${!ultima && !clips.length && !img ? ' primer' : ''}" data-zona="1">${zona}</div>${cuenta(img ? fotos.length : clips.length)}</div>
+      <div class="fc-der"><div class="fc-zona${!ultima && !clips.length && !img ? ' primer' : ''}" data-zona="1">${zona}</div>${cuenta(img ? fotos.length : clips.length)}${barraDescargas()}</div>
     </section>`;
   v.dataset.destino = p.id;
   S.lista = [];
+  pintarMini();
 }
 async function hacerPaso(tipo, i) {
   const p = actual(tipo); if (!p) return;
@@ -967,13 +1004,112 @@ function abrirAlCostado(cual) {
   if (!win) window.open(cual === 'higgs' ? HIGGS_URL : FLOW_URL, '_blank');
   aviso('Dejá esta ventana a la izquierda (Windows + ←) y ' + (cual === 'higgs' ? 'Higgsfield' : 'Flow') + ' a la derecha.');
 }
+/* ---------- Control flotante (14-12 Jeis): Flow no se puede abrir dentro de esta página (Google lo bloquea), así que
+   es al revés: un panel chico SIEMPRE ENCIMA de Flow con el botón de copiar y la zona para pegar. */
+const ABS = u => location.origin + u;
+async function abrirMini(cual) {
+  const url = cual === 'higgs' ? HIGGS_URL : FLOW_URL;
+  if (!('documentPictureInPicture' in window)) return abrirAlCostado(cual);   // navegador sin ventana flotante
+  if (!S.pip) {
+    let w;
+    try { w = await documentPictureInPicture.requestWindow({width: 370, height: 500}); }
+    catch (e) { return abrirAlCostado(cual); }
+    S.pip = w;
+    for (const st of document.querySelectorAll('style,link[rel=stylesheet]')) w.document.head.appendChild(st.cloneNode(true));
+    w.document.title = 'Centro de control'; w.document.body.className = 'mini';
+    w.addEventListener('pagehide', () => { S.pip = null; const t = tipoVista(); if (t && enFoco()) pintarFoco(t); });
+    w.document.addEventListener('click', ev => {
+      const tipo = tipoVista(); if (!tipo) return;
+      const b = ev.target.closest('[data-hacer],[data-sig],[data-mover],[data-abrir]'); if (!b) return;
+      if (b.dataset.abrir) w.open(b.dataset.abrir === 'higgs' ? HIGGS_URL : FLOW_URL, 'ascent_gen');
+      else if (b.dataset.hacer) hacerPaso(tipo, +b.dataset.hacer);
+      else if (b.dataset.sig) botonSiguiente(tipo);
+      else if (b.dataset.mover) moverFoco(tipo, +b.dataset.mover);
+    });
+    w.document.addEventListener('paste', pegar);
+    w.document.addEventListener('keydown', teclaFoco);
+    w.document.addEventListener('dragover', ev => { if ([...(ev.dataTransfer?.types || [])].includes('Files')) { ev.preventDefault(); w.document.body.classList.add('soltando'); clearTimeout(w.tS); w.tS = setTimeout(() => w.document.body.classList.remove('soltando'), 250); } });
+    w.document.addEventListener('drop', ev => {
+      const tipo = tipoVista(); if (!tipo || !ev.dataTransfer?.files?.length) return;
+      ev.preventDefault(); w.document.body.classList.remove('soltando'); subirA(tipo, S.foco[tipo], ev.dataTransfer.files[0]);
+    });
+  }
+  pintarMini(); const t = tipoVista(); if (t) pintarFoco(t);
+  if (!window.open(url, 'ascent_gen')) aviso('Tocá «Abrir ' + (cual === 'higgs' ? 'Higgsfield' : 'Flow') + '» en el control flotante.');
+}
+function pintarMini() {
+  const w = S.pip; if (!w) return;
+  const tipo = tipoVista(), d = tipo && datosDe(tipo), p = d && actual(tipo);
+  if (!p) { w.document.body.innerHTML = '<div class="mn"><p class="mn-tit">Volvé al centro de control y entrá a «Generar» o a «Videos».</p></div>'; return; }
+  const ps = listaDe(tipo), pasos = pasosDe(tipo, p), img = tipo === 'tarjetas', higgs = p.donde === 'higgsfield';
+  const paso = Math.min(S.paso, pasos.length), fotos = img ? (p.fotos || []) : [], clips = img ? [] : (p.clips || []), ult = fotos[fotos.length - 1];
+  const sig = paso < pasos.length ? esc(pasos[paso].txt) : (p.hecho ? 'Siguiente →' : (img ? 'Hecha, siguiente →' : 'Hecho, siguiente →'));
+  const corto = x => x.k === 'img' ? esc(nombreRef(x.ruta)) : 'prompt';
+  w.document.body.innerHTML = `<div class="mn">
+    <div class="mn-cab"><span class="mn-id">${esc(p.id)}</span><small>${ps.indexOf(p) + 1} de ${ps.length} · ${d.hechos} hech${img ? 'as' : 'os'}</small><i></i>
+      <button data-mover="-1" title="Anterior">←</button><button data-mover="1" title="Siguiente">→</button></div>
+    <p class="mn-tit">${esc(p.titulo)}${p.corregido ? ' <b>· corregido: copialo de nuevo</b>' : ''}</p>
+    <div class="mn-pasos">${pasos.map((x, i) => `<button data-hacer="${i}" class="${i < paso ? 'ok' : ''}${i === paso ? ' on' : ''}">${x.k === 'img' ? `<img alt="" src="${ABS(`/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}`)}">` : ''}<span>${i < paso ? '✓' : i + 1} ${corto(x)}</span></button>`).join('')}</div>
+    <button class="btn mn-sig" data-sig="1">${sig}<kbd>Espacio</kbd></button>
+    <div class="mn-zona${paso >= pasos.length ? ' on' : ''}">${ult ? `<img alt="" src="${ABS(`/m/${S.t}/${ruta(ult.ruta)}?w=240&m=${ult.m}`)}">` : ''}<span>${ult ? '<b>Guardada ✓</b> ' + esc(nombreRef(ult.ruta)) + '<br>Pegá otra con Ctrl+V'
+      : clips.length ? '<b>Guardado ✓</b> ' + esc(clips[clips.length - 1])
+      : img ? '<b>Descargá la que te gustó</b><br>en ' + (higgs ? 'Higgsfield' : 'Flow') + ' tocá Descargar: ' + (S.dl.on ? 'entra sola a ' + esc(p.id) + '.' : 'después arrastrala acá.')
+      : '<b>Descargá el clip</b> (si querés): ' + (S.dl.on ? 'entra solo a «videos».' : 'arrastralo acá.')}</span></div>
+    <div class="mn-pie"><span id="mnmsg">${esc(S.miniMsg || '')}</span><button data-abrir="${higgs ? 'higgs' : 'flow'}">Abrir ${higgs ? 'Higgsfield' : 'Flow'} ↗</button></div></div>`;
+}
+/* ---------- Descargas (14-12 Jeis): en Flow no hay «copiar imagen», hay que tocar Descargar. Mientras está abierta la
+   vista «Una por una», lo que se baja (imagen en Generar, video en Videos) entra SOLO a la tarjeta abierta. */
+S.dl = {desde: null, carpeta: '', ultima: null, ocupado: false, on: localStorage.sfDescargas !== '0'};
+async function mirarDescargas() {
+  const tipo = tipoVista();
+  if (!tipo || !enFoco() || !S.dl.on || S.dl.ocupado || !S.foco[tipo]) { if (!tipo || !enFoco()) S.dl.desde = null; return; }
+  S.dl.ocupado = true;
+  try {
+    const d = await api('/api/descargas?t=' + S.t + (S.dl.desde ? '&desde=' + S.dl.desde : ''));
+    const antes = S.dl.carpeta; S.dl.carpeta = d.carpeta;
+    if (!S.dl.desde) { S.dl.desde = d.ahora; if (antes !== d.carpeta) pintarFoco(tipo); return; }
+    const quiero = tipo === 'tarjetas' ? 'imagen' : 'video';
+    for (const f of d.archivos) {
+      S.dl.desde = Math.max(S.dl.desde, f.m);
+      if (f.tipo !== quiero) continue;
+      const id = S.foco[tipo];
+      const r = await api('/api/tomar?t=' + S.t, {nombre: f.nombre, id, archivo: tipo});
+      if (r.error) { aviso('No pude tomar ' + f.nombre + ': ' + r.error); continue; }
+      S.dl.ultima = {ruta: r.ruta, id, tipo};
+      await recargar(tipo);
+      if (S.foco[tipo] === id) S.paso = 99;
+      pintarFoco(tipo); pintarPasos();
+      aviso('Entró sola a ' + id + ' ✓ (' + f.nombre + ')');
+    }
+  } catch (e) {} finally { S.dl.ocupado = false; }
+}
+setInterval(mirarDescargas, 1200);
+async function quitarUltima() {
+  const u = S.dl.ultima; if (!u) return;
+  const r = await api('/api/quitar_traida?t=' + S.t, {ruta: u.ruta});
+  if (r.error) return aviso(r.error);
+  S.dl.ultima = null; await recargar(u.tipo); S.paso = 0; pintarFoco(u.tipo); pintarPasos(); aviso('La saqué de ' + u.id + '.');
+}
+async function cambiarCarpeta() {
+  const ruta = prompt('¿De qué carpeta tomo lo que bajás de Flow?\n\nPegá la ruta completa (por ejemplo C:\\Users\\vos\\Downloads). Dejalo vacío para volver a Descargas.', S.dl.carpeta || '');
+  if (ruta === null) return;
+  const r = await api('/api/carpeta_descargas?t=' + S.t, {ruta});
+  if (r.error) return aviso(r.error);
+  S.dl.carpeta = r.carpeta; S.dl.desde = null; const t = tipoVista(); if (t) pintarFoco(t); aviso('Listo: miro ' + r.carpeta);
+}
+function barraDescargas() {
+  if (!S.dl.on) return `<div class="fc-dl off"><span>No estoy mirando las descargas.</span><button data-dl="on">Tomar sola lo que bajo</button></div>`;
+  return `<div class="fc-dl"><i></i><span>Lo que <b>descargues</b> entra solo a esta tarjeta · miro <b title="${esc(S.dl.carpeta)}">${esc((S.dl.carpeta || 'Descargas').split(/[\\/]/).pop())}</b></span>
+    ${S.dl.ultima ? '<button data-dl="quitar">Quitar la última</button>' : ''}<button data-dl="carpeta">Cambiar carpeta</button><button data-dl="off">Apagar</button></div>`;
+}
 const tipoVista = () => S.vista === 'tarjetas' ? 'tarjetas' : S.vista === 'prompts' ? 'prompts' : null;
-document.addEventListener('paste', ev => {
+function pegar(ev) {
   const tipo = tipoVista(); if (tipo !== 'tarjetas' || !enFoco() || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
   const f = [...(ev.clipboardData?.files || [])].find(x => /^image\//.test(x.type));
   if (!f) return aviso('En lo copiado no hay una imagen: en ' + 'Flow, clic derecho sobre la imagen → «Copiar imagen».');
   ev.preventDefault(); subirA(tipo, S.foco.tarjetas, f);
-});
+}
+document.addEventListener('paste', pegar);
 let tSoltar;
 const destinoDe = ev => { const tipo = tipoVista(); if (!tipo) return null; if (enFoco()) return S.foco[tipo];
   const c = ev.target.closest && (ev.target.closest('.tj') || ev.target.closest('.pr')); return c ? (c.dataset.tj || c.dataset.id) : null; };
@@ -991,9 +1127,13 @@ document.addEventListener('drop', ev => {
 });
 $('#vista').addEventListener('click', ev => {
   const tipo = tipoVista(); if (!tipo) return;
-  const b = ev.target.closest('[data-foco],[data-abrir],[data-ir],[data-hacer],[data-sig],[data-mover]'); if (!b) return;
+  const b = ev.target.closest('[data-foco],[data-abrir],[data-mini],[data-ir],[data-hacer],[data-sig],[data-mover],[data-dl]'); if (!b) return;
   ev.stopImmediatePropagation();
   if (b.dataset.foco !== undefined) { alternarFoco(); S.vista === 'tarjetas' ? pintarTarjetas() : pintarPrompts(); scrollTo({top: 0}); }
+  else if (b.dataset.mini) abrirMini(b.dataset.mini);
+  else if (b.dataset.dl === 'quitar') quitarUltima();
+  else if (b.dataset.dl === 'carpeta') cambiarCarpeta();
+  else if (b.dataset.dl) { S.dl.on = b.dataset.dl === 'on'; localStorage.sfDescargas = S.dl.on ? '1' : '0'; S.dl.desde = null; pintarFoco(tipo); }
   else if (b.dataset.abrir) abrirAlCostado(b.dataset.abrir);
   else if (b.dataset.ir) irA(tipo, b.dataset.ir);
   else if (b.dataset.hacer) hacerPaso(tipo, +b.dataset.hacer);
@@ -1001,12 +1141,13 @@ $('#vista').addEventListener('click', ev => {
   else if (b.dataset.mover) moverFoco(tipo, +b.dataset.mover);
 }, true);
 $('#vista').addEventListener('toggle', ev => { if (ev.target.classList?.contains('fc-prompt')) S.verPrompt = ev.target.open; }, true);
-document.addEventListener('keydown', ev => {
+function teclaFoco(ev) {
   const tipo = tipoVista(); if (!tipo || !enFoco() || S.lb || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); botonSiguiente(tipo); }
   else if (ev.key === 'ArrowRight') { ev.preventDefault(); moverFoco(tipo, 1); }
   else if (ev.key === 'ArrowLeft') { ev.preventDefault(); moverFoco(tipo, -1); }
-});
+}
+document.addEventListener('keydown', teclaFoco);
 
 function pintarVista() {
   document.body.classList.toggle('enpaso', S.vista === 'tarjetas' || S.vista === 'prompts');
