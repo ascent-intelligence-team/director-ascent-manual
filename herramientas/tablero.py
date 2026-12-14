@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Centro de control de Ascent: una sola dirección (http://localhost:8794) con TODOS los trabajos de imágenes.
+"""Centro de control de Ascent: una sola dirección (http://localhost:8795) con TODOS los trabajos de imágenes.
 Muestra lo que va llegando de Flow en vivo y la referencia plano por plano, y deja elegir, pedir un cambio,
 pedir otra toma igual, descartar y guardar las elegidas sin salir de la página.
 

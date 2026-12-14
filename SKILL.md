@@ -96,7 +96,7 @@ Higgsfield.**
 
 **El link al centro de control va SIEMPRE, sin que lo pidan.** En el mismo mensaje en que se arman tarjetas o
 prompts de video, va el link directo a ese paso, con nombre:
-`[Abrir el centro de control](http://localhost:8794/?t=…&vista=tarjetas|prompts)` (la herramienta lo imprime; si no,
+`[Abrir el centro de control](http://localhost:8795/?t=…&vista=tarjetas|prompts)` (la herramienta lo imprime; si no,
 `"$PY" "$H/tablero.py" "<trabajo>"`). Se llama «el centro de control», nunca «localhost», «tablero» ni «previsualización».
 Recordarle también que en la carpeta del trabajo tiene «ABRIR CENTRO DE CONTROL.html».
 
@@ -106,7 +106,7 @@ falla, corregir ese prompt y decirle cuál regenerar.
 
 ## 5 · El centro de control (lo que usa la persona)
 
-Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo, dos pasos: **1 · Generar** y
+Una página en su computadora: **http://localhost:8795**. Arriba de cada trabajo, dos pasos: **1 · Generar** y
 **2 · Videos**. Los dos con la vista **«Una por una»**:
 
 - Un botón grande (o la barra espaciadora) copia en orden lo que hay que pegar: las referencias, después el prompt.

@@ -135,7 +135,7 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
 
 - `id` corto y sin repetir; el `titulo` dice qué es, los segundos y el modelo.
 - Entregar: `"$PY" "$H/tablero.py" "<trabajo>"` (si dice ARREGLAR, arreglar y repetir) y pasar el link con `&vista=prompts`:
-  `[Abrir los prompts para copiar](http://localhost:8794/?t=<clave>&vista=prompts)`.
+  `[Abrir los prompts para copiar](http://localhost:8795/?t=<clave>&vista=prompts)`.
 
 ## Si un clip sale mal
 
