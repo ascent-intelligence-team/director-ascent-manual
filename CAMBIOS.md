@@ -1,0 +1,155 @@
+# Cambios
+
+Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
+
+## 3.2.0 · 13-12-2026
+
+- **Generar a mano es mucho más rápido: vista «Una por una».** Un botón grande (o la barra espaciadora) te copia en orden lo que hay que pegar en Flow: las referencias y después el prompt.
+- **La imagen que te gustó se pega en la tarjeta:** en Flow, clic derecho → «Copiar imagen», y en el centro de control Ctrl+V (o arrastrala). Queda guardada y elegida, y pasa sola a la siguiente. Ya no hace falta ir a Descargas.
+- **«Abrir Flow al costado»:** Flow queda a la derecha y el centro de control a la izquierda, para no cambiar de ventana.
+- En **Videos** también: copiás la imagen y el prompt, y si arrastrás el clip queda guardado en la carpeta «videos» con su nombre.
+- Nueva **Director Ascent Manual**, para los que recién empiezan: lo mismo, todo a mano y sin modo automático.
+
+## 3.1.1 · 13-12-2026
+
+- **La misma voz en todos los clips:** la ficha ahora tiene una «ficha de voz fija», un párrafo largo con cómo suena la creadora (registro, timbre, acento, velocidad, actitud). Va pegada idéntica en cada clip. Con la descripción corta, la voz cambiaba de un clip a otro.
+- **Que hable natural y rápido:** los prompts de los clips hablados ahora son iguales al que aprobó Jeis en MenLab G22. Van en lenguaje natural, sin bloques técnicos, con un bloque «CÓMO HABLA» y un NEGATIVE contra la voz lenta. Con el formato anterior la creadora hablaba lenta y como locutora.
+- Primero se prueban 2 clips y vos escuchás si es la misma voz; recién ahí el resto.
+- Si Flow frena un clip por «unsafe», se parte en dos clips con las mismas palabras.
+
+## 3.1.0 · 12-12-2026
+
+- **Voces más naturales en los videos:** la voz se describe al principio del prompt como habla una persona real (rápido, sin pausas, como contándole a un amigo). Antes, el formato técnico daba una voz robótica y lenta.
+- **Los segundos de cada clip salen de las palabras** (palabras ÷ 3,3 + 1,2): así la creadora no estira la frase con pausas.
+- **Acento según el país del cliente:** porteño para Argentina, madrileño castizo para España. La ficha lo anota.
+
+## 3.0.9 · 12-12-2026
+
+- **La previsualización ahora se llama «Centro de control».** En la carpeta de cada trabajo está «ABRIR CENTRO DE CONTROL.html».
+- Claude te pasa **siempre** el link al centro de control cuando genera o arma prompts, sin que se lo pidas.
+
+## 3.0.8 · 12-12-2026
+
+- **Se actualiza sola mucho más seguido:** cada vez que usás la skill busca si hay mejoras (como mucho cada 10 minutos) y se las aplica sola. No tenés que pedir nada.
+
+## 3.0.7 · 12-12-2026
+
+- Claude ahora **comprueba** que Higgsfield esté conectado antes de hacer la creadora (antes podía darlo por desconectado sin probar y hacerla con Flow). Si de verdad no anda, te avisa y espera qué querés hacer.
+
+## 3.0.6 · 12-12-2026
+
+- **Cuadrícula** en «Generar en Flow» y en «Videos»: tarjetas chicas, varias por fila, todo a la vista. Con «Ver en lista» volvés a la lista.
+- **Modo manual sin vueltas:** descargás las imágenes de Flow normalmente (quedan en Descargas) y cuando decís «listo», Claude las trae solas, las ubica en su plano y quedan elegidas. No hace falta el paso «Elegir» ni mover archivos.
+- En cada tarjeta se ve la imagen que ya bajaste (marcada «bajada»).
+
+## 3.0.5 · 12-12-2026
+
+- **La previsualización es más clara:** ahora tiene 3 pasos separados: **1 · Generar en Flow** (las imágenes para hacer a mano), **2 · Elegir** y **3 · Videos**. Antes las tarjetas de imágenes aparecían mezcladas con los videos.
+- **«Generar en Flow»** muestra una fila por imagen: las referencias para subir (un toque las copia), qué pasa en la escena, «Copiar prompt» y ✓. Arriba: «Abrir Flow» y «Abrir carpeta entrantes».
+- **En la carpeta de cada trabajo** aparece «ABRIR PREVISUALIZACION.html»: doble clic y se abre ese trabajo.
+
+## 3.0.4 · 12-12-2026
+
+- **Vista compacta** en la pestaña de prompts: el botón «Vista compacta» deja cada tarjeta en una fila (miniatura, qué pasa, qué subir y los botones Copiar). Todo entra en pantalla para generar rápido sin bajar.
+- Las tarjetas de imágenes dicen en el título qué pasa en la escena.
+
+## 3.0.3 · 12-12-2026
+
+- **El guion no se toca:** Claude copia el guion palabra por palabra en la ficha, los prompts y la voz. No agrega, no saca, no resume ni «mejora» nada. Si algo parece mal, te avisa y espera. Solo cambia lo que vos le pidas.
+
+## 3.0.2 · 12-12-2026
+
+- **Nuevo nombre: Director Ascent.** Se llama escribiendo **/director-ascent** en el chat. (El nombre viejo también sigue andando.)
+
+## 3.0.1 · 12-12-2026
+
+- **Elegís el modo:** decile a Claude «pasame a modo manual» (generás vos en Flow con las tarjetas) o «pasame a modo automático» (Claude genera solo en Flow). Si ya usabas el automático, seguís en automático.
+
+## 3.0.0 · 12-12-2026
+
+- **Proceso estándar de Ascent (método Alfred):** 1) entender el guion y la referencia en una ficha que confirmás, 2) storyboard visual, 3) prompts de video para Flow, 4) montaje. Siempre en ese orden.
+- **Las imágenes las generás vos en Flow, copiando y pegando** las tarjetas que te deja la skill en la previsualización (con qué referencias subir). Las bajás a la carpeta «entrantes» y Claude las ubica solas en su plano. Simple y sin que nada se trabe.
+- La creadora nueva y los planos sin cara los hace Claude con Higgsfield Soul, si tu Claude tiene Higgsfield conectado.
+- Los editores con experiencia tienen un modo automático nuevo que genera en Flow solo (el viejo pegador dejó de andar con el Flow nuevo).
+- **Plantillas LOCK fijas** para cada tipo de imagen y de clip (POLA MADRE, escenas con producto, b-roll, ESCENA con lip-sync porteño, B-ROLL, CTA): todos sacan la misma calidad.
+- Nuevas reglas: casas de clase media alta / alta creíbles, nunca demacradas, cero texto en imágenes y videos, y cómo pedir selfies sin que aparezca el celular.
+
+## 2.5.3 · 05-12-2026
+
+- **Instalar es más fácil:** la skill ya no pide cuenta de GitHub ni invitación. Un editor nuevo pega un solo mensaje en Claude y listo. A los que ya la tienen no les cambia nada.
+
+## 2.5.2 · 04-12-2026
+
+- Se sacó la Metodología de Creativos Ganadores de la skill (había entrado en la 2.5.1). La skill vuelve a estar exactamente como en la 2.5.0. La metodología se le pasa a Claude pegándola al abrir el chat.
+
+## 2.5.0 · 04-12-2026
+
+- **Flow cambió su editor el 4-12 y la skill dejó de generar imágenes** (el error decía `waiting for locator("[role='menuitem']")`). Ahora usa gflow 0.114, que entiende el editor nuevo. Probado: tandas con y sin referencias, el doctor y el análisis de referencias.
+- Al actualizarse, la skill pide **correr el instalador una vez** (2 a 5 minutos). Lo hace Claude solo: la previsualización se cierra y se vuelve a abrir.
+- **No actualizar gflow a mano** con `uv tool upgrade` ni `uv tool install --force`: borra la transcripción y, con la previsualización abierta, deja el entorno a medio borrar. Si ya pasó, el instalador lo repara.
+
+## 2.4.1 · 25-11-2026
+
+- La skill se mudó a la organización de Ascent en GitHub (`ascent-intelligence-team`). No hay que hacer nada: la dirección vieja sigue andando y la actualización cambia sola a la nueva.
+
+## 2.4.0 · 25-11-2026
+
+- **Flow ya no marca la cuenta tan fácil:** el pegador deja una pausa corta al azar entre un prompt y otro, como una persona. La tanda tarda casi lo mismo porque las imágenes van llegando mientras pega. La Previsualización dice «con ritmo de persona».
+- Arreglado: dos prompts con el mismo texto y distinta foto (por ejemplo, el mismo cambio a dos fotos) se mezclaban y uno figuraba «no llegó».
+- Reglas nuevas: el cierre con el producto se graba como UGC (nada de foto de stock); el b-roll como foto común de celular, no de catálogo; si una persona sale cansada, se genera de nuevo en vez de editarla.
+- Prompts de video: qué hacer cuando Flow rechaza un clip por «políticas», y el modelo bien a la vista (sin voz → Veo 3.1 Lite).
+
+## 2.3.2 · 24-11-2026
+
+- Textos: la vista que compara cada imagen con su plano de la referencia se llama «Plano por plano» en todos lados, igual que el botón de la Previsualización.
+
+## 2.3.1 · 24-11-2026
+
+- Al analizar una referencia, ahora reconoce sola el idioma del video. Antes daba por hecho que era en español y, con referencias en inglés, lo que decía cada plano salía mal escrito.
+
+## 2.3.0 · 24-11-2026
+
+- **Menos pasos:** tocás ✓ (o E) en las imágenes que van y quedan guardadas solas en la carpeta `aprobadas`. Ya no hay botón «Guardar elegidas». Si la sacás, sale de la carpeta.
+- También podés elegir hablando con Claude: «me quedo con la 3, la 5 y la 8».
+- La Previsualización ahora tiene **dos pasos** arriba de cada trabajo: **1 · Imágenes** (elegir) y **2 · Videos** (los prompts para copiar y pegar en Flow). Vas y volvés cuando quieras.
+- Los prompts de los clips se arman solo con las imágenes que elegiste.
+- La lista de trabajos ya no pierde uno si el disco o la carpeta no se ve un momento.
+
+## 2.2.1 · 24-11-2026
+
+- **Si un clip sale mal o lo querés distinto**, decile a Claude cuál y qué cambiar («el H2, más seria»): corrige solo ese prompt y en «Prompts para copiar» aparece marcado **«Corregido · copialo de nuevo»**, sin recargar la página. Si lo tenías como hecho, vuelve a quedar pendiente.
+- La pestaña lo explica arriba, y cada grupo avisa cuántos prompts corregidos tiene.
+- Al armar los prompts, Claude ahora revisa solo que no haya códigos repetidos ni imágenes que falten.
+- Instalación: si GitHub no abre la ventana para entrar (pasa en Mac), se entra por el navegador con un código.
+
+## 2.2.0 · 23-11-2026
+
+- **La skill queda solo de imágenes.** Los videos se siguen generando a mano: la generación automática de video ya no viene en la skill.
+- **Pestaña nueva «Prompts para copiar»**: pedile a Claude «dame los prompts de los clips» y te los deja agrupados en la Previsualización, cada uno con su imagen y los botones Copiar prompt, Copiar imagen y Marcar hecho. Se acabaron los veinte prompts pegados en el chat.
+- La Previsualización muestra solo imágenes (los clips ya no aparecen mezclados).
+- En la imagen en grande, «Ver el prompt» ahora tiene «Copiar este prompt».
+
+## 2.1.0 · 23-11-2026
+
+- **El tablero ahora es la Previsualización**: abre en un inicio con todos tus trabajos (cada uno con su portada) y se le puede cambiar el nombre a cada trabajo o sacarlo de la lista.
+- **Más cosas sin pasar por Claude**: «Otra toma igual» (T) vuelve a generar una imagen desde la misma página, y «Guardar elegidas» las copia a la carpeta `aprobadas`. Pedir un cambio (R) sigue siendo para Claude.
+- **Ya no muestra avisos viejos**: si Flow frenó la cuenta, dice a qué hora se puede seguir, y después el aviso desaparece.
+- **Mac**: el instalador y las herramientas quedaron preparados para Mac. Claude detecta solo si es Windows o Mac.
+- Arreglos: las marcas hechas muy rápido ya no se pisan; el instalador nunca crea un segundo entorno ni recrea uno que ya anda; las miniaturas se limpian solas.
+
+## 2.0.0 · 23-11-2026
+
+- **Ahora es la skill de TODAS las imágenes**: polaroids, storyboard, escenas UGC, producto, antes y después y ediciones. Cada pedido tiene su receta en `recetas/`.
+- **Pegador mucho más rápido**: pegar un prompt con dos referencias pasó de unos 20 s a 3 s. Las referencias se suben una sola vez por trabajo.
+- **Sin esperas inútiles**: si Flow marca la cuenta, corta al instante (antes seguía 8 minutos) y, si hay un perfil de repuesto, **sigue solo con ese** y termina la tanda. Lo que no llega se reintenta solo una vez. Una imagen nueva nunca pisa una anterior.
+- **Tablero nuevo de Ascent** en http://localhost:8794: todos los trabajos en un lugar, imágenes en vivo, vista Storyboard plano por plano, y se elige con E / R / X. Claude lee lo marcado sin que copies nada.
+- **Instalación de cero en un paso** (solo hace falta Chrome) y **actualización sola** al empezar cada sesión. Lo que cada uno adapta va en `local/` y no se pierde.
+
+## 1.1.0 · 21-11-2026
+
+- El pegador de video ya no paga dos veces un clip que Flow «no confirmó».
+- Reglas nuevas: tamaño real del frasco, la mano de la creadora, el trucho distinguible, el unboxing con sobre negro.
+
+## 1.0.0 · 20-11-2026
+
+- Primera versión: analista de referencia, pegador de imágenes y de video, tablero en vivo, instalador y actualizador.
