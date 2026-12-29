@@ -2,6 +2,19 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.5.0 · 29-12-2026
+
+- **Los clips hablados dicen la frase entera y no hablan lento.** Los segundos se calculan con la voz de cada trabajo (se mide con los 2 clips de prueba). La revisión avisa si un clip termina pegado al final, para escuchar la última palabra.
+- **Google Vids ya no deja ventanas de «guardar» abiertas:** los clips se guardan directo en la carpeta del trabajo.
+- **Google Vids, más:** la cuenta queda fija y no envía si la pestaña está en otra · cola automática para tandas largas · reconoce por tamaño los clips que Chrome dejó sin nombre.
+- **La referencia manda en la forma** (quién aparece, encuadres, lugares, orden). El guion manda en las palabras. Si la referencia es floja, se avisa.
+- **Tamaño del producto:** la medida va contra la mano y la cara, y se comprueba antes de mostrar. También se cuentan productos y unidades y se lee todo texto legible.
+- **Plantilla nueva de la persona en Higgsfield:** sin «selfie» ni «iPhone», que dibujaban pantallas. Se prueba una imagen antes de la tanda.
+- **Antes de las escenas se fija lo que se repite** (la tienda, la caja de la competencia) y hay una imagen base por video.
+- **Marcas:** Ramón Ramírez corregida (el tubo trae el puro; tres tamaños; nada cerca de la boca) y Lagos · Nio Marine nueva.
+- **Entrega:** por partes y avisando seguido; cómo cambiar un clip ya entregado; qué pedir y qué revisar de la voz en off; reseñas reales, nunca inventadas.
+- **La hoja de revisión** muestra 7 cuadros por clip, más juntos hacia el final, donde aparecen los defectos.
+
 ## 3.4.2 · 22-12-2026
 
 - **Los que hablan a cámara hablan fluido, ritmo de TikTok.** Segundos = palabras ÷ 3,5. `ritmo.py` lo comprueba antes de generar y Vids no deja pasar un clip que va a hablar lento. Lento solo si el guion lo pide.

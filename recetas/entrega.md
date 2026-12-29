@@ -10,7 +10,7 @@ Nada se le dice «listo» a la persona sin haber hecho los pasos 1 y 2.
 ```
 
 Deja `videos/_revision/revision.md` y las hojas `cuadros_NN.jpg`. **Mirar todas las hojas** (primera columna: la
-imagen aprobada; después 5 cuadros del clip):
+imagen aprobada; después 7 cuadros del clip, más juntos hacia el final):
 
 1. **Medidas y segundos**: 720×1280 y lo pedido.
 2. **Que el clip sea de su imagen**: el primer cuadro igual a la imagen aprobada.
@@ -37,6 +37,13 @@ editor. (En Ramón, este paso encontró un pop-up con foto y una marca falsa en 
 - Decir siempre **qué voz**: sexo, edad, acento y tono («hombre porteño de 40 a 50, como un amigo que cuenta una
   historia, sin locutor») y dónde van las pausas.
 - Cuando llega: se guarda en `voz/` cortada por parte (`h1`, `h2`, `h3`, `cuerpo`) y se revisa contra el guion.
+- Además del texto, se le pasa: el **tono con lo que NO es** («calmo y seguro; nada de locutor ni de vendedor»), la
+  **duración** en segundos con la de la referencia al lado, el **formato** (un solo MP3, sin música) y **qué
+  escuchar** (los acentos del voseo: «Buscás», «Conocé»; las palabras difíciles). Las palabras prohibidas en pantalla
+  se dicen normal: el pip lo pone el editor.
+- **Al recibirla:** transcribirla contra el guion (si algo suena raro, escuchar ese tramo aparte antes de pedir que la
+  rehagan) · escribir en el ORDEN en qué segundo cae cada frase (`01 [0:00,0 a 0:00,7] …`) · comprobar que **cada
+  clip mudo dure al menos lo que dura su tramo** · si la voz termina antes que el video, decirlo.
 - Nunca se clona la voz ni la cara de una persona real.
 
 ## 4 · La carpeta «PARA EL EDITOR»
@@ -70,3 +77,14 @@ ORDEN.txt · NOTAS PARA EL EDITOR.txt · REFERENCIA/ · GUION · PRODUCTO/ · ST
 
 Si la persona quiere ver cómo queda: una **previa** con los clips en orden, aclarando que no es la edición.
 **Nada al cliente ni a Drive sin el ok de Jeis.** La carpeta la arma Claude; el video lo edita el editor.
+
+## 5 · Después de entregar
+
+- **Claude no edita.** Si arma una previa con los clips pegados, es solo para mirar, y se dice.
+- **Nada a Drive** sin que la persona lo pida.
+- **El zip** se arma al final y se comprueba archivo por archivo contra la carpeta.
+- **Cambiar un clip ya entregado:** mismo nombre de archivo en la carpeta · el anterior va a `videos/_viejas/` con el
+  motivo en el nombre · se rehace el zip · se avisa: «tiene el mismo nombre, que lo reemplace».
+- **Clips que se usan en parte:** la nota dice qué tramo. Si el defecto es de la marca (ceniza, humo), el clip se
+  entrega ya cortado y la toma entera queda en `_viejas/`.
+- **Si en la carpeta aparece un archivo que no puso Claude:** no se pisa ni se borra. Se avisa.

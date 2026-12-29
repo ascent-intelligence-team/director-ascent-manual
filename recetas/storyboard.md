@@ -67,6 +67,22 @@ Para un storyboard grande, mostrarle el plan a la persona en cinco líneas antes
  ]}
 ```
 
+## 3b · Antes de las escenas: fijar lo que se repite (29-12)
+
+- **Los elementos que aparecen en varias escenas se generan primero, solos:** la tienda, el taller, la caja de la
+  competencia, la mesa. Se elige uno y esa imagen es la referencia en todas las escenas donde aparece. Se guardan para
+  los packs siguientes de esa marca.
+- **Una imagen base por video** (persona, lugar y producto juntos), y las escenas salen de editarla. Ya era la regla en
+  los videos de una sola toma; el 29-12 funcionó igual en los de cortes rápidos, así que vale para todos.
+- **Lo que va encima del video** (gráficos, fichas de producto, capturas) se entrega como imagen aparte, no dentro del
+  clip. Si lleva un círculo o una flecha, van dos versiones: con y sin.
+- **Cómo se muestra un pack grande:** primero los 2 guiones más cortos completos; con el ok, el resto. Cuando la persona
+  tacha, se rehacen solo las tachadas y se le muestran solo esas.
+
+**Cambiar de persona con el storyboard ya aprobado:** contar en cuántos planos se ve la cara (los demás quedan) ·
+generar las caras nuevas en el mismo plano del hook, para comparar con la anterior · rehacer cada plano calcando el
+aprobado («misma escena, misma ropa, misma pose; solo cambia ella») · mostrar el storyboard completo antes de los clips.
+
 ## 4 · Generar, revisar y elegir
 
 Circuito normal de SKILL.md. En el centro de control, la vista **«Plano por plano»** pone cada plano de la referencia al lado de sus

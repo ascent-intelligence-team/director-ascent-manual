@@ -25,27 +25,36 @@ Lo que Soul hace mal con las personas, y cómo se pide (diciembre):
 | «sin maquillaje» | demacrada | maquillaje leve y natural, descansada |
 | «overcast», «uneven skin» | cara de enferma | «not a model», piel sana con color cálido, luz de ventana |
 | «Spanish man» (España) | inglés o americano | ojos oscuros, cejas negras gruesas, piel mediterránea **clara** (con «olive-brown» salen árabes), casa española |
-| selfie muy cerca con sol duro | modelo de catálogo | «Candid frame from a home video of a 45 year old man from <ciudad>. Ordinary pleasant man, not a model, rested, average build», ropa de casa, luz de ventana |
+| selfie muy cerca con sol duro | modelo de catálogo | «Candid photo of an ordinary 45 year old man from <ciudad>, not a model, rested, average build», ropa de casa, luz de ventana |
 
 Clientes de Argentina: rasgos comunes en Argentina, aunque la referencia muestre otra etnia.
 **La madre se revisa como cualquier plano** antes de seguir: sin logos inventados, sin laptop, sin franjas negras.
 
+**Probar UNA antes de mandar la tanda** (29-12). El 28-12, con la plantilla anterior («captura de un video selfie
+grabado con la cámara frontal de un iPhone» + lista de PROHIBIDO), las 40 imágenes de 40 salieron con barra de estado,
+íconos o texto encima. Con esta, 38 salieron casi todas limpias:
+
+- Se describe **solo lo que se VE**. No se nombra el celular.
+- No van las palabras «selfie», «iPhone», «UGC», «video frame» ni «captura»: dibujan pantallas.
+- No va lista de prohibidos: nombrar lo prohibido lo hace aparecer.
+- Tiene que parecer foto de celular, no de cámara profesional: todo en foco, colores comunes, encuadre algo torcido,
+  sin fondo borroso ni flash.
+- Las cejas «thick» salen pintadas y las gorras salen con bordados inventados: no pedirlas así.
+
 ```
 POLA MADRE [NOMBRE]
 
-Captura de un video selfie grabado con la cámara frontal de un iPhone, sin editar, sin filtros: la imagen ES lo que
-ve esa cámara, el espectador está en el lugar del teléfono. [Mujer/Hombre] argentin[a/o] de [edad] años, de Buenos
-Aires, clase media alta, persona común y real (no modelo), aparenta [rango de edad]. [Rasgos: ojos, cejas, pelo con
-color, largo y textura]. Piel cuidada y luminosa con textura real: poros, algunas pecas, líneas finas suaves al
-sonreír, sin arrugas marcadas ni ojeras. Maquillaje leve y natural, fresca y descansada. Viste [ropa con personalidad,
-nada genérico]. [Accesorios: aros, anillo, reloj]. Está a mitad de una frase, gesto espontáneo. Su brazo estirado
-hacia la lente sale por el borde del cuadro, la mano queda fuera de cuadro; la otra mano [gesto]. Detrás: [lugar
-concreto de su casa con 3 o 4 objetos reales: biblioteca, plantas grandes, parquet en espiga, sillón de lino]. Luz
-natural de ventana desde el costado, cara bien iluminada, sin contraluz. Encuadre de selfie un poco desde arriba,
-gran angular de cámara frontal, vertical 9:16, grano leve de celular, fondo casi enfocado.
-PROHIBIDO: no se ve ningún teléfono; no es selfie de espejo; sin texto, sin logos, sin marca de agua; sin piel de
-plástico; sin estudio.
+Candid photo of an ordinary [45 year old man / 42 year old woman] from [Buenos Aires], not a model, rested.
+[What you SEE: eye color, eyebrows, hair color, length and texture]. Healthy skin with warm color and real texture:
+pores, a few fine lines. [Clothes with personality]. Awake, confident look straight at the camera, mouth closed,
+calm pleasant expression. [Their own place, with 3 or 4 real objects that show who they are]. Eye level medium shot,
+[he/she] fills the frame edge to edge, soft daylight from a window at the side, face well lit, everything in focus,
+background almost in focus, ordinary snapshot colors, slightly tilted framing, vertical 9:16.
 ```
+
+Si un día vuelve a dibujar pantallas o texto, avisarle a Jeis con el prompt usado: el 23-12 una receta con «selfie»
+funcionó y el 28-12 no, y no sabemos por qué.
+**La bajada de Higgsfield puede cruzar los nombres** de las imágenes: comprobar mirando las caras antes de mostrar.
 
 ## B · POLA DERIVADA (la creadora en otra escena, con o sin producto)
 

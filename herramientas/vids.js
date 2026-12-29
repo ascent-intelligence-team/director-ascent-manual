@@ -5,6 +5,8 @@
    VIDS.cargado()         cuántos clips y cuántas imágenes entraron
    await VIDS.enviar(id)  carga imagen + prompt + segundos, COMPRUEBA y manda a generar. Devuelve «enviado …» o «NO ENVIADO …»
    VIDS.estado()          cuenta abierta, enviados, listos, lo que sigue generando y avisos de límite
+   VIDS.cola([ids])       la cola sola: envía el siguiente cuando hay lugar y baja lo que termina (ver abajo)
+   await VIDS.rebajar(id) vuelve a bajar un clip que no llegó al disco
    await VIDS.bajar()     baja todo clip terminado que falte, como VIDS-<clave>-<id>.mp4 (a Descargas). No baja los clips
                           que ya estaban en la pestaña cuando se pegó el ayudante (de un trabajo anterior)
    Nada de esto escribe claves ni cambia de cuenta. */
@@ -58,6 +60,8 @@
   V.enviar = async (id, op = {}) => {
     const no = m => 'NO ENVIADO ' + id + ': ' + m;
     const c = V.datos && V.datos.clips[id]; if (!c) return no('ese id no está en vids.json');
+    if (V.datos.cuenta && !cuenta().toLowerCase().includes(String(V.datos.cuenta).toLowerCase()))   // 29-12: se generó en la cuenta equivocada
+      return no('esta pestaña está en «' + cuenta() + '» y la cuenta de Vids de esta máquina es ' + V.datos.cuenta + '. Cambiar de cuenta la persona; no enviar');
     const f = V.archivos[c.img]; if (!f) return no('no se subió la imagen ' + c.img + ' al cargador');
     if (!caja()) return no('no veo el cuadro del prompt: abrir el panel Vídeo de IA → Animar y hacer clic en el cuadro');
     caja().focus(); await zz(400);
@@ -108,10 +112,11 @@
     return null;
   };
   const generando = () => (document.body.innerText.match(/\b\d{1,3} ?%/g) || []);
+  const cuenta = () => (document.querySelector('[aria-label*="@"]') || {}).ariaLabel || '?';
 
   V.estado = () => {
     const listos = [...new Set([...document.querySelectorAll('video')].filter(v => (v.currentSrc || v.src) && !V.viejos.includes(v.currentSrc || v.src)).map(idDe).filter(Boolean))];
-    return { cuenta: (document.querySelector('[aria-label*="@"]') || {}).ariaLabel || '?', enviados: V.enviados, listos,
+    return { cuenta: cuenta(), enviados: V.enviados, listos, bytes: V.bytes || {}, cola: V.colaEstado || 'sin cola',
       bajados: Object.keys(V.bajados), sinBajar: listos.filter(i => !V.bajados[i]), generando: generando(),
       yaEstaban: V.viejos.length + ' clips de antes en la pestaña (no se bajan; si son de este trabajo: VIDS.bajar({todos:true}))',
       avisos: [...new Set(document.body.innerText.match(T.limite) || [])].slice(0, 5) };
@@ -127,12 +132,60 @@
       try {
         const b = await (await fetch(src, { credentials: 'include' })).blob();
         if (b.size < 100000) continue;
-        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'VIDS-' + V.datos.clave + '-' + id + '.mp4';
-        document.body.appendChild(a); a.click(); a.remove(); V.bajados[id] = src; V.srcs.push(src); res.push(id + ' ' + Math.round(b.size / 1024) + ' KB'); await zz(700);
+        // 29-12 Jeis: bajar no deja ventanas de «guardar» abiertas. El clip va directo a la carpeta del trabajo por el
+        // centro de control; la descarga de Chrome queda solo de respaldo si esa vía no anda.
+        let directo = false;
+        if (V.datos.guardar && V.directo !== false) {
+            try { const r = await fetch(V.datos.guardar + '&id=' + encodeURIComponent(id), { method: 'POST', body: b, headers: { 'content-type': 'video/mp4' } });
+                  directo = r.ok && (await r.json()).ok === true; } catch (e) { directo = false; }
+            if (!directo && !Object.keys(V.guardados || {}).length) V.directo = false;   // no anda en esta máquina: no insistir en cada clip
+        }
+        if (directo) (V.guardados = V.guardados || {})[id] = b.size;
+        else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'VIDS-' + V.datos.clave + '-' + id + '.mp4';
+               document.body.appendChild(a); a.click(); a.remove(); }
+        V.bajados[id] = src; V.srcs.push(src); (V.bytes = V.bytes || {})[id] = b.size; res.push(id + ' ' + Math.round(b.size / 1024) + ' KB' + (directo ? ' (guardado directo)' : ' (descarga de Chrome)')); await zz(directo ? 150 : 700);
       } catch (e) { res.push(id + ' ERROR ' + e.message); }
     }
     const faltan = V.enviados.filter(i => !V.bajados[i]);
-    return { bajadosAhora: res, faltanBajar: faltan, generando: generando(), cerrarPestana: faltan.length ? 'NO' : 'recién cuando vids.py recoger diga TODO BAJADO' };
+    return { bajadosAhora: res, comoSeGuardan: V.directo === false ? 'por la descarga de Chrome (el guardado directo no anduvo): mirar que no queden ventanas de «guardar» abiertas' : 'directo en la carpeta del trabajo', bytes: V.bytes || {}, faltanBajar: faltan, generando: generando(), cerrarPestana: faltan.length ? 'NO' : 'recién cuando vids.py recoger diga TODO BAJADO' };
   };
+
+  // Volver a bajar clips que no llegaron al disco (29-12: Chrome dejó 9 sin guardar). VIDS.rebajar('G04C01', 'G04C02')
+  V.rebajar = async (...ids) => {
+    for (const v of document.querySelectorAll('video')) { const s = v.currentSrc || v.src; if (s && ids.includes(idDe(v))) V.srcs = (V.srcs || []).filter(x => x !== s); }
+    ids.forEach(i => delete V.bajados[i]);
+    return V.bajar();
+  };
+
+  // LA COLA SOLA (29-12: 66 clips en unos 30 minutos). Envía el siguiente cuando hay lugar y baja lo que termina.
+  //   VIDS.cola(['01-H1', '02-C01', ...])   arranca (o suma AL FINAL si ya corre: nunca se mete un clip adelante)
+  //   VIDS.colaEstado                      cómo va · VIDS.colaParar()  la frena
+  // La página se duerme si nadie la toca: mientras corre, pedir VIDS.estado() cada 20-30 s desde el navegador, en tandas
+  // de 10 a 12 clips. Si un envío falla dos veces, la cola se frena y lo dice: seguir de a uno con VIDS.enviar(id).
+  V.cola = (ids, op = {}) => {
+    V.pendientes = (V.pendientes || []).concat(ids.filter(i => !(V.pendientes || []).includes(i) && !V.enviados.includes(i)));
+    if (V.colaCorre) return 'sumados al final: ' + V.pendientes.length + ' en cola';
+    V.colaCorre = true; V.colaFallos = {}; V.colaEstado = 'arrancando';
+    (async () => {
+      const aLaVez = op.aLaVez || 2;
+      while (V.colaCorre && (V.pendientes.length || generando().length)) {
+        try { await V.bajar(); } catch (e) { /* se reintenta en la vuelta siguiente */ }
+        if (V.pendientes.length && generando().length < aLaVez) {
+          const id = V.pendientes[0];
+          caja() && caja().click();
+          const r = await V.enviar(id, op);
+          if (/^enviado/.test(r)) V.pendientes.shift();
+          else if ((V.colaFallos[id] = (V.colaFallos[id] || 0) + 1) >= 2) { V.colaCorre = false; V.colaEstado = 'FRENADA en ' + id + ': ' + r; return; }
+        }
+        V.colaEstado = 'corriendo · faltan enviar ' + V.pendientes.length + ' · generando ' + generando().length + ' · bajados ' + Object.keys(V.bajados).length;
+        await zz(4000);
+      }
+      try { await V.bajar(); } catch (e) { /* queda para VIDS.bajar() a mano */ }
+      V.colaEstado = (V.colaCorre ? 'TERMINÓ' : 'PARADA') + ' · enviados ' + V.enviados.length + ' · bajados ' + Object.keys(V.bajados).length + ' · sin enviar ' + V.pendientes.length;
+      V.colaCorre = false;
+    })();
+    return 'cola en marcha: ' + V.pendientes.length + ' clips, ' + (op.aLaVez || 2) + ' a la vez';
+  };
+  V.colaParar = () => { V.colaCorre = false; return 'la cola frena al terminar el envío en curso'; };
   return 'VIDS listo';
 })()

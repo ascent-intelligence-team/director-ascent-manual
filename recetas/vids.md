@@ -27,6 +27,12 @@ ese trabajo; en el siguiente hay que volver a pedirlo.
 - `prompts.json` del trabajo armado como siempre (`prompts-video.md`), con su imagen de `aprobadas/` y la duración
   de cada clip. Vids acepta de 3 a 15 s por clip. Ajustes: **Animar · Omni · 720p · vertical · 1 variante**.
 
+- **La cuenta de Vids de esta máquina, fija** (29-12: se generó en la cuenta equivocada). La primera vez se le pregunta
+  a la persona cuál es y se anota en `local/config.json` como `"vids_cuenta": "<su gmail>"`. Desde ahí el ayudante **no
+  envía** si la pestaña está en otra cuenta. Cambiar de cuenta lo hace la persona.
+- **Una cuenta de trabajo (Workspace) recién abierta en Vids puede no generar** hasta que la persona acepte los
+  términos una vez, a mano. Si el primer envío no arranca, se le avisa eso.
+
 ## Paso a paso
 
 1. **Preparar:** `"$PY" "$H/vids.py" preparar "<trabajo>"` (o con ids para repetir algunos). Deja `_vids/` con las
@@ -49,10 +55,19 @@ ese trabajo; en el siguiente hay que volver a pedirlo.
      `VIDS.enviar("<id>", {sinComprobarImagen: true})`.
    - Si Vids cambió y el ayudante no encuentra un botón: mirar con una captura, hacer ese paso con clics reales y
      avisarle a Jeis qué cambió. No adivinar a ciegas.
-6. **Bajar apenas salen:** cada 1 o 2 minutos `await VIDS.bajar()` (baja lo terminado que falte, como
-   `VIDS-<clave>-<id>.mp4`) y `VIDS.estado()` (enviados, listos, lo que sigue generando, avisos de límite o rechazo).
-7. **Traerlos al trabajo:** `"$PY" "$H/vids.py" recoger "<trabajo>"` los mueve de Descargas a `videos/<ID>.mp4`.
-   Mientras diga `FALTAN`, volver al paso 6. **Recién con `TODO BAJADO` se puede cerrar la pestaña.**
+   - **La cola sola (para tandas largas, con el ok de los 2 de prueba):** `VIDS.cola(["<id>", "<id>", …])` envía el
+     siguiente cuando hay lugar (dos a la vez) y baja lo que termina. En tandas de 10 a 12 clips. La página se duerme si
+     nadie la toca: pedir `VIDS.estado()` cada 20 o 30 s y leer `cola`. Si dice `FRENADA`, seguir de a uno con
+     `VIDS.enviar`. Un clip nuevo se suma con otra llamada a `VIDS.cola([...])`: entra al final, nunca adelante.
+     (Usada en un solo pack, el 29-12: 66 clips en unos 30 minutos.)
+6. **Bajar apenas salen:** cada 1 o 2 minutos `await VIDS.bajar()` y `VIDS.estado()` (enviados, listos, lo que sigue
+   generando, avisos de límite o rechazo). **Los clips se guardan directo en `videos/` del trabajo**, por el centro de
+   control: no pasan por las descargas de Chrome y **no queda ninguna ventana de «guardar» abierta** (Jeis 29-12).
+   `bajar` dice cómo se guardaron. Solo si dice «por la descarga de Chrome» (el guardado directo no anduvo en esa
+   máquina): mirar que no queden ventanas o barras de descarga abiertas, y cerrarlas antes de seguir.
+7. **Comprobar que están todos:** `"$PY" "$H/vids.py" recoger "<trabajo>"` cuenta lo que hay en `videos/<ID>.mp4` (y
+   trae de Descargas lo que haya bajado por Chrome). Mientras diga `FALTAN`, volver al paso 6.
+   **Recién con `TODO BAJADO` se puede cerrar la pestaña.**
 8. **Revisar todos** antes de decir que están: `"$PY" "$H/revisar_clips.py" "<trabajo>"` y lo que sigue en
    [entrega.md](entrega.md).
 
@@ -66,9 +81,11 @@ ese trabajo; en el siguiente hay que volver a pedirlo.
 | Un clip no es de su imagen | La imagen no se había cargado. Repetir ese id |
 | Al girar el frasco inventa otra etiqueta | Generarlo al revés con `"invertir": true` (`producto.md`, «Si el frasco gira») |
 | Se mueve algo que no tenía que moverse (la cortina volaba) | Decir qué queda quieto: «cortinas, sillón y planta QUIETOS, no hay viento» |
-| `preparar` dice «va a hablar LENTO» | Bajar los segundos de ese clip a los que indica (en `duracion` y en el texto) y preparar de nuevo. Solo si el guion pide hablar despacio: `"ritmo": "lento"` |
-| Un clip salió hablando lento o se comió una palabra | Lento: repetirlo con un segundo menos. Se comió una palabra: un segundo más |
+| `preparar` dice «se va a CORTAR» o «va a hablar LENTO» | Poner en ese clip los segundos que indica (en `duracion` y en el texto) y preparar de nuevo. Solo si el guion pide hablar despacio: `"ritmo": "lento"` |
+| La revisión dice «termina PEGADO al final» | Escuchar la última palabra. Si está cortada, repetir ese clip con un segundo más |
 | La pestaña ya tenía clips de un trabajo anterior | El ayudante los anota al pegarlo y no los baja (`VIDS.estado()` → `yaEstaban`). Lo mejor: pestaña nueva por trabajo |
+| `estado()` dice que se bajó pero `recoger` dice `FALTAN` | Chrome lo dejó sin nombre o no lo guardó. 1º `recoger "<trabajo>" --bytes <id>=<bytes>` (los bytes están en `VIDS.estado().bytes`): lo reconoce por el tamaño exacto. 2º Si sigue faltando: `await VIDS.rebajar("<id>")` |
+| `NO ENVIADO … esta pestaña está en «…»` | La pestaña está en otra cuenta de Google. Avisarle a la persona para que cambie de cuenta. No enviar |
 | La pestaña se cerró o se recargó | Lo no bajado se perdió. `vids.py estado` dice cuáles faltan; se preparan y se envían de nuevo solo esos |
 
 Consumo medido: 50 clips ≈ 330 s de Vids. Con las imágenes bien hechas, los 9 clips del G57 salieron a la primera

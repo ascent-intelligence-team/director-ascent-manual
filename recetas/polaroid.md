@@ -12,6 +12,9 @@ cualquier otra imagen: después va como referencia en todos sus planos.
 
 ## Cómo se arma
 
+**La POLA MADRE va en Higgsfield con la plantilla A de `plantillas.md`** (sin «selfie» ni «iPhone»: dibujan pantallas).
+Lo de abajo es para cuando la persona pide las candidatas en Flow.
+
 - **Cada candidata es una persona distinta**: cambia edad dentro del rango, pelo, rasgos, ropa y lugar. Seis prompts iguales dan seis hermanas.
 - Ids `C1`…`C6`, carpeta `creadora`, sin referencias (`"refs": []`).
 - Plano medio, mirando a cámara, selfie con el brazo estirado o celular apoyado: como va a salir en el video.

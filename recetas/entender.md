@@ -58,7 +58,17 @@ producto, oferta).
 mantiene el tipo de cuerpo sin lo que lo hace ver mal (G17: grandote con panza moderada, sano y con energía; ni obeso
 ni marcado); si es **el resultado**, se ve como lo que promete el producto. Si hay dudas, **se pregunta antes de
 generar**. El texto del guion no se toca (Regla Nº 1)
-**Choques:** si la referencia hace A y el guion pide B, **manda el guion** (y se dice)
+**Choques (Jeis 29-12):** el guion manda en **las palabras**, que no se tocan. La referencia manda en **la forma**:
+  quién aparece, si habla a cámara o no, encuadres, lugares, orden y cambios de ropa. Si el guion pide manos y voz en
+  off y la referencia es un hombre a cámara, se hace el hombre a cámara, y se avisa en la ficha. Excepción: si la
+  referencia es floja o no sirve para este producto, se le dice a la persona y decide ella
+**De la referencia, plano por plano:** cambios de ropa y de lugar · qué planos **hace el editor** y no se generan
+  (zooms de otro plano, placas con texto, carteles) · si es cuadrada, decir que lo nuestro va vertical
+**Lo que falta:** fotos de producto que faltan y de dónde salen (la web de la marca) · en videos de una sola toma,
+  los **clips puente** (levantar el producto, abrir la tapa) para que nada salte de la mesa a la mano
+**Duración real:** hablando fluido el video puede durar menos que lo que pide el guion: calcularla y avisar antes de generar
+**El porqué de cada decisión rara,** en una línea («hay dos puros porque es el mismo, uno guardado suelto y otro en su tubo»)
+**Coherencia frase ↔ imagen:** el síntoma se muestra antes que la solución; no se pone la crema mientras todavía cuenta el problema
 ```
 
 La persona confirma la ficha («dale» o corrige). **Recién ahí** se pasa al paso 2 (imágenes). Corregir la ficha es
@@ -66,6 +76,16 @@ gratis; corregir 30 imágenes no.
 
 **El texto del guion va en la ficha copiado palabra por palabra** (Regla Nº 1 de REGLAS.md). Si una línea parece un
 error o no se puede prometer, se marca en «Cuidado» y se le pregunta al editor: no se cambia por cuenta propia.
+
+## 3b · Si el guion muestra una reseña o un testimonio
+
+Inventarlos está prohibido (`REGLAS.md`). Los pasos:
+
+1. Buscar la frase del guion en las reseñas de **todos** los productos de la web, no solo en el del video. Si la tienda
+   no deja leerlas con las herramientas, se leen en Chrome.
+2. Si la frase no existe, **no se inventa**: se le propone a la persona la reseña real más parecida, con autor, estrellas y fecha.
+3. La frase hablada cambia **solo con su ok**. En el ORDEN del editor se aclara que reemplaza a la del guion.
+4. La captura se recorta con «…» sin cambiar palabras, y deja afuera cualquier palabra que la marca no permite escrita.
 
 ## 4 · Comprimir antes de generar
 

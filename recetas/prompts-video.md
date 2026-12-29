@@ -27,15 +27,21 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   NO leyendo; arranca a hablar YA en el primer cuadro; ritmo rápido de TikTok, sin pausas largas; entonación que sube
   y baja», todo eso en el bloque «CÓMO HABLA (lo más importante)». Y en el NEGATIVE: «NO hablar lento, NO pausas
   largas, NO silencio al principio, NO voz robótica ni monótona, NO locutora». Los b-roll sin voz pueden seguir en LOCK.
-- **Hablan FLUIDO, siempre (22-12 Jeis):** son videos que venden; hablan con ritmo de TikTok, no lento. La única
-  excepción es que el guion pida lo contrario, o una frase de dos o tres palabras en una voz en off.
-  - **Segundos = palabras ÷ 3,5, redondeado para arriba** (mínimo 3, máximo 10). 17 palabras → 5 s. Si la referencia
-    habla más rápido, se usa su ritmo (`analizar_ref.py` lo imprime; tope 4,0).
-  - Si al clip le sobran segundos, Omni estira la frase con pausas. Si se come una palabra, un segundo más.
-  - **Antes de generar: `"$PY" "$H/ritmo.py" "<trabajo>"`.** Dice qué clips van a hablar lento y cuántos segundos
-    pedir. `vids.py preparar` no deja pasar un clip lento.
-  - Si el guion pide hablar despacio en un clip: `"ritmo": "lento"` en ese clip de `prompts.json`.
-  - Después de generar, `revisar_clips.py` mide cómo habló cada clip: menos de 2,8 palabras por segundo se repite.
+- **Hablan FLUIDO y dicen la frase ENTERA** (Jeis 22-12 y 29-12): son videos que venden; ritmo de TikTok, no lento.
+  Y ningún clip se corta en la última palabra (pasó 5 veces el 29-12 y uno llegó al editor).
+  - **Segundos = 0,5 + palabras ÷ (ritmo de la voz) + 0,7, redondeado para arriba, mínimo 4, máximo 10.** El medio
+    segundo es lo que tarda en arrancar; el 0,7 es aire al final, que el editor corta.
+  - **El ritmo de la voz cambia con cada persona.** Mientras no se sepa, 3,0 palabras por segundo (9 o 10 palabras →
+    5 s; 17 → 7 s). Con los 2 clips de prueba, `revisar_clips.py` mide la voz de este trabajo y dice qué poner en
+    `prompts.json`: `"ritmo_voz": 3.6`, arriba, al lado de `"grupos"`. Recién ahí se calcula el resto.
+  - **El aire va al final, no en el medio.** En el prompt de cada clip hablado: «Dice la frase de corrido, a buen
+    ritmo, y al terminar se queda un instante mirando a cámara en silencio, con la boca cerrada».
+  - **Antes de generar: `"$PY" "$H/ritmo.py" "<trabajo>"`.** Dice a qué clips les faltan segundos (se cortan) o les
+    sobran (hablan lento). `vids.py preparar` no deja pasar ninguno de los dos.
+  - Si el guion pide hablar despacio en un clip: `"ritmo": "lento"` en ese clip. Las frases de menos de 6 palabras no se miran.
+  - **Después de generar,** `revisar_clips.py` avisa si un clip habló lento (menos de 2,5 palabras por segundo) o si
+    **termina pegado al final**. La transcripción escribe entera una palabra que el clip corta: el que termina pegado
+    **se escucha**, y si la palabra está cortada se repite con un segundo más.
 - **Pantalla dividida con dos personas:** habla una sola mitad; la otra va muda y se dice en el prompt.
 - **La FICHA DE VOZ FIJA, copiada palabra por palabra en TODOS los clips de esa persona** (reporte G22 del 12-12):
   cada clip es una generación nueva y Omni inventa la voz de cero. Con una descripción corta («madrileña de 42 años,
@@ -94,7 +100,7 @@ NEGATIVE: NO hablar lento; NO pausas largas; NO silencio al principio; NO voz ro
 ```
 
 **Las tres cosas que hacen que hable natural** (si falta una, vuelve la voz lenta):
-1. **Los segundos justos** (la cuenta de arriba). Si el clip sobra, Omni llena el tiempo con pausas.
+1. **Los segundos justos** (la cuenta de arriba): ni de menos, que corta la última palabra, ni de más, que estira la frase.
 2. **El bloque «CÓMO HABLA (lo más importante)»** completo, antes de la ficha de voz.
 3. **El NEGATIVE de la voz:** NO hablar lento, NO pausas largas, NO silencio al principio, NO robótica ni monótona, NO locutora.
 

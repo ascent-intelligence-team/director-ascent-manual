@@ -782,12 +782,67 @@ class Tablero(http.server.BaseHTTPRequestHandler):
             except Exception:  # noqa: BLE001
                 return None
 
+    VIDS_ORIGEN = "https://docs.google.com"
+
+    def _vids_cabeceras(self, codigo, cuerpo=b""):
+        self.send_response(codigo)
+        self.send_header("Access-Control-Allow-Origin", self.VIDS_ORIGEN)
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "content-type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Vary", "Origin")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def do_OPTIONS(self):
+        if not self._propio():
+            return
+        ok = urllib.parse.urlparse(self.path).path == "/api/vids" and self.headers.get("Origin") == self.VIDS_ORIGEN
+        self._vids_cabeceras(204 if ok else 403)
+
+    def _vids(self, q, largo):
+        """Un clip que manda el ayudante de Google Vids (29-12 Jeis: que bajar no deje ventanas de «guardar» abiertas).
+        Es la ÚNICA puerta que acepta otra web, y solo: desde docs.google.com, con la llave de un solo trabajo que
+        escribió `vids.py preparar`, un id de esa tanda y un .mp4 que va a videos/ de ese trabajo."""
+        def r(datos, codigo=200):
+            self._vids_cabeceras(codigo, json.dumps(datos, ensure_ascii=False).encode("utf-8"))
+        if self.headers.get("Origin") != self.VIDS_ORIGEN:
+            return r({"error": "origen no permitido"}, 403)
+        base = carpeta_de(q.get("t", [""])[0])
+        datos = comun.leer_json(base / "_vids" / "vids.json", {}) if base else {}
+        cid = q.get("id", [""])[0]
+        if not datos.get("llave") or q.get("k", [""])[0] != datos["llave"] or cid not in datos.get("clips", {}):
+            return r({"error": "llave o clip desconocido"}, 403)
+        if not 100_000 <= largo <= 400_000_000:
+            return r({"error": "tamaño raro"}, 400)
+        cuerpo = self.rfile.read(largo)
+        if len(cuerpo) != largo or cuerpo[4:8] != b"ftyp":
+            return r({"error": "no es un mp4 completo"}, 400)
+        vid = base / "videos"; vid.mkdir(exist_ok=True)
+        dst = vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", cid))
+        if dst.exists() and dst.stat().st_size != largo:   # una toma anterior: se guarda, no se pisa
+            ant = vid / "_anteriores"; ant.mkdir(exist_ok=True)
+            shutil.move(str(dst), str(ant / ("%s_%d.mp4" % (dst.stem, len(list(ant.glob(dst.stem + "_*.mp4"))) + 1))))
+        tmp = dst.with_suffix(".parte"); tmp.write_bytes(cuerpo); tmp.replace(dst)
+        if datos["clips"][cid].get("invertir"):
+            try:
+                import vids
+                vids.invertir(vid, cid)
+            except Exception:  # noqa: BLE001
+                pass
+        return r({"ok": True, "id": cid, "bytes": largo})
+
     def do_POST(self):
         if not self._propio():
             return
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
+            if u.path == "/api/vids":
+                return self._vids(q, int(self.headers.get("Content-Length", "0") or 0))
             # solo desde la propia página del centro de control (ninguna otra web puede escribir)
             origen = urllib.parse.urlparse(self.headers.get("Origin", "")).hostname or ""
             if self.headers.get("Origin") and not (origen in ("localhost", "127.0.0.1") or origen.endswith(".localhost")):

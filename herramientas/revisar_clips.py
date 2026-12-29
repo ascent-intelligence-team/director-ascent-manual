@@ -47,6 +47,22 @@ def dialogo(texto):
     return m.group(1).strip() if m else ""
 
 
+def aire_final(ff, v, seg):
+    """¿La voz llega pegada al final del clip? Compara el volumen de los últimos 0,3 s con el del resto (29-12: whisper
+    escribe entera una palabra que el clip corta; esto sí lo ve). Devuelve (pegado, dB del final, dB de la voz)."""
+    def vol(desde, dura):
+        r = subprocess.run([ff, "-hide_banner", "-ss", "%.2f" % max(0, desde), "-t", "%.2f" % dura, "-i", str(v), "-vn",
+                            "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True, errors="replace")
+        m = re.search(r"mean_volume: (-?[\d.]+) dB", r.stderr)
+        return float(m.group(1)) if m else None
+    if seg < 1.5:
+        return False, None, None
+    fin, voz = vol(seg - 0.3, 0.3), vol(0.3, seg - 0.8)
+    if fin is None or voz is None:
+        return False, fin, voz
+    return fin > voz - 12, fin, voz
+
+
 def main(a):
     sin_voz = "--sin-voz" in a
     a = [x for x in a if x != "--sin-voz"]
@@ -57,7 +73,7 @@ def main(a):
         ref = float(json.loads((base / "ref.json").read_text(encoding="utf-8")).get("ritmo") or 0)
     except (OSError, ValueError, TypeError):
         ref = 0
-    lento = 2.8   # 22-12 Jeis: son videos que venden, hablan fluido (ritmo de TikTok). Menos de 2,8 palabras por segundo es lento
+    lento = 2.5   # hablan fluido (22-12 Jeis). 29-12: con 2,8 saltaban 21 clips que Jeis aprobó; la mediana real es 3,0
     de_ref = " (la referencia habla a %.1f)" % ref if ref else ""
     vid = base / "videos"
     prompts = {}
@@ -83,8 +99,11 @@ def main(a):
             modelo = WhisperModel("small", device="cpu", compute_type="int8")
         except Exception as e:  # noqa: BLE001
             print("Sin whisper (%s): los clips hablados hay que ESCUCHARLOS uno por uno contra el guion." % str(e)[:60])
-    AN, AL, N = 144, 256, 5
+    AN, AL = 144, 256
+    MOMENTOS = (0.0, 0.25, 0.5, 0.68, 0.8, 0.9, 1.0)   # 29-12: los defectos aparecen en el último tercio del clip
+    N = len(MOMENTOS)
     filas, lineas, mirar = [], ["# Revisión de clips · %s" % base.name, ""], []
+    ritmos = []
     tmp = Path(tempfile.mkdtemp(prefix="revclips_"))
     for cid in orden:
         v = vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", cid))
@@ -99,6 +118,11 @@ def main(a):
         guion = dialogo(p.get("text", ""))
         if guion and not m["audio"]:
             notas.append("es hablado y NO trae audio")
+        if guion and m["audio"]:
+            pegado, fin, voz = aire_final(ff, v, m["seg"])
+            if pegado:
+                notas.append("termina PEGADO al final (%.0f dB contra %.0f de la voz): ESCUCHAR la última palabra, puede "
+                             "estar cortada. Si lo está, repetir con un segundo más" % (fin, voz))
         if guion and modelo and m["audio"]:
             segs, _ = modelo.transcribe(str(v), language="es", beam_size=5)
             segs = list(segs)
@@ -106,6 +130,8 @@ def main(a):
             g, d = palabras(guion), palabras(dice)
             habla = (segs[-1].end - segs[0].start) if segs else 0
             ritmo = len(d) / habla if habla > 0.5 else 0
+            if ritmo and len(g) >= 6:
+                ritmos.append(ritmo)
             if ritmo and len(g) >= 6 and ritmo < lento and str(p.get("ritmo", "")).lower() != "lento":
                 notas.append("habla LENTO: %.1f palabras por segundo%s. Tiene que ir fluido: repetirlo con menos segundos" % (ritmo, de_ref))
             faltan = [g[i] for op, i1, i2, _, _ in difflib.SequenceMatcher(None, g, d, autojunk=False).get_opcodes()
@@ -120,10 +146,13 @@ def main(a):
         if img and img.exists():
             fila.paste(Image.open(img).convert("RGB").resize((AN, AL)), (0, 18))
         for k in range(N):
-            t = max(0.0, min(m["seg"] - 0.08, m["seg"] * k / (N - 1))) if m["seg"] else 0
+            t = max(0.0, min(m["seg"] - 0.08, m["seg"] * MOMENTOS[k])) if m["seg"] else 0
             out = tmp / ("%d.jpg" % k)
-            subprocess.run([ff, "-v", "error", "-y", "-ss", "%.2f" % t, "-i", str(v), "-frames:v", "1", "-vf",
-                            "scale=%d:%d" % (AN, AL), str(out)], capture_output=True)
+            for atras in (0.0, 0.3, 0.7):   # el video a veces dura menos que el audio: el último cuadro se busca un poco antes
+                subprocess.run([ff, "-v", "error", "-y", "-ss", "%.2f" % max(0.0, t - atras), "-i", str(v), "-frames:v", "1", "-vf",
+                                "scale=%d:%d" % (AN, AL), str(out)], capture_output=True)
+                if out.exists():
+                    break
             if out.exists():
                 fila.paste(Image.open(out).convert("RGB"), (AN * (k + 1) + 8, 18)); out.unlink()
         filas.append(fila)
@@ -155,6 +184,13 @@ def main(a):
         print("  %s" % h)
     print("Buscar: cara o ropa que cambia, manos raras, objetos que cambian de mano, bocas hablando en los mudos, "
           "producto o etiqueta deformados, texto. Lo que se salva cortando se anota («usar solo 0-2 s»); lo demás se rehace.")
+    if ritmos:
+        import ritmo as _r
+        real = sorted(ritmos)[len(ritmos) // 2]
+        print("ESTA VOZ habla a %.1f palabras por segundo (mediana de %d clip%s)." % (real, len(ritmos), "" if len(ritmos) == 1 else "s"))
+        if abs(real - _r.voz_de(base)) > 0.3:
+            print("  prompts.json está calculado con %.1f: poner \"ritmo_voz\": %.1f arriba de todo y correr ritmo.py antes de "
+                  "generar el resto." % (_r.voz_de(base), real))
     if mirar:
         print("PARA MIRAR (%d):\n  %s" % (len(mirar), "\n  ".join(mirar)))
         return 1

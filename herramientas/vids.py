@@ -6,6 +6,7 @@ Chrome, manejado por Claude con la extensión. Gasta segundos de Vids, no crédi
   <py> vids.py preparar <trabajo> [IDS...]   arma <trabajo>/_vids/ (imágenes 720x1280 + vids.json) desde prompts.json
   <py> vids.py recoger  <trabajo> [--de <carpeta de descargas>]
                                              trae los clips bajados a <trabajo>/videos/<ID>.mp4 y dice cuáles FALTAN
+       … recoger <trabajo> --bytes id=N …   además reconoce por tamaño exacto los que Chrome dejó sin nombre
   <py> vids.py estado   <trabajo>            cuáles están y cuáles faltan, sin mover nada
   <py> vids.py invertir <trabajo> <ID>...    da vuelta esos clips (quedan mudos; el original va a videos/_anteriores)
 
@@ -16,7 +17,7 @@ lleva "invertir": true y `recoger` lo da vuelta solo cuando llega.
 Códigos: 0 todo bajado · 1 faltan clips (NO cerrar la pestaña de Vids) · 5 mal pedido
 Vids NO guarda los clips que no se bajan: la pestaña no se cierra hasta que `recoger` diga TODO BAJADO.
 """
-import hashlib, json, re, shutil, sys
+import hashlib, json, re, shutil, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -59,6 +60,11 @@ def preparar(base, solo):
     d = base / "_vids"; d.mkdir(exist_ok=True)
     previo = comun.leer_json(d / "vids.json", {})
     datos = {"clave": clave_de(base), "orden": [], "clips": dict(previo.get("clips", {})) if solo else {}}
+    import secrets
+    datos["llave"] = previo.get("llave") or secrets.token_hex(12)
+    datos["guardar"] = comun.asegurar_tablero(base).replace("/?t=", "/api/vids?t=") + "&k=" + datos["llave"]
+    if comun.config().get("vids_cuenta"):   # 29-12: se generó en la cuenta equivocada. El ayudante no envía si la pestaña es de otra
+        datos["cuenta"] = str(comun.config()["vids_cuenta"]).strip()
     subir, total, mal = [], 0, []
     for p in clips:
         cid = str(p["id"])
@@ -93,6 +99,7 @@ def preparar(base, solo):
     (base / "videos").mkdir(exist_ok=True)
     print("LISTO PARA VIDS: %d clip%s · gastan unos %d s de Vids (mirar ANTES los segundos que le quedan a la cuenta)."
           % (len(subir), "" if len(subir) == 1 else "s", total))
+    print("CUENTA de Vids de esta máquina: %s" % (datos.get("cuenta") or "sin fijar (se fija con «vids_cuenta» en local/config.json: preguntarle a la persona cuál es y anotarla)"))
     print("Ayudante para pegar en la pestaña de Vids: %s" % (Path(__file__).resolve().parent / "vids.js"))
     print("ARCHIVOS para subir al cargador (file_upload, de a 25 como mucho):")
     print(json.dumps([str((d / "vids.json").resolve())] + subir, ensure_ascii=False))
@@ -149,6 +156,32 @@ def recoger(base, a, mover=True):
                 shutil.move(str(f), str(dst)); nuevos.append(cid)
                 if datos["clips"][cid].get("invertir"):
                     invertir(vid, cid)
+        # 29-12: Chrome a veces deja el clip SIN NOMBRE (o con otro). Se lo reconoce por su tamaño exacto en bytes,
+        # que da VIDS.bajar() / VIDS.estado() en «bytes»:  recoger <trabajo> --bytes 01-H1=1843221 02-C01=2210034
+        tam = {}
+        if "--bytes" in a:
+            for x in a[a.index("--bytes") + 1:]:
+                if x.startswith("--"):
+                    break
+                k, _, v = x.rpartition("=")
+                if k in datos["clips"] and v.isdigit():
+                    tam[int(v)] = k
+        for carpeta in descargas(a) if tam else []:
+            if not carpeta.exists():
+                continue
+            for f in sorted((x for x in carpeta.iterdir() if x.is_file() and time.time() - x.stat().st_mtime < 86400
+                             and x.suffix.lower() not in (".crdownload", ".part")), key=lambda x: x.stat().st_mtime):
+                cid = tam.get(f.stat().st_size)
+                dst = vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", cid)) if cid else None
+                if not cid or (dst.exists() and dst.stat().st_size == f.stat().st_size):
+                    continue
+                if dst.exists():
+                    ant = vid / "_anteriores"; ant.mkdir(exist_ok=True)
+                    shutil.move(str(dst), str(ant / ("%s_%d.mp4" % (dst.stem, len(list(ant.glob(dst.stem + "_*.mp4"))) + 1))))
+                shutil.copy2(str(f), str(dst)); nuevos.append(cid)   # se copia: si es un .tmp de Chrome, desaparece solo
+                print("  %s reconocido por tamaño: «%s»" % (cid, f.name))
+                if datos["clips"][cid].get("invertir"):
+                    invertir(vid, cid)
     orden = datos.get("orden") or list(datos["clips"])
     estan = [c for c in orden if (vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", c))).exists()]
     faltan = [c for c in orden if c not in estan]
@@ -158,6 +191,7 @@ def recoger(base, a, mover=True):
     if faltan:
         print("FALTAN (%d): %s" % (len(faltan), " ".join(faltan)))
         print("NO CERRAR la pestaña de Vids: lo que no se baja, se pierde. Bajar con VIDS.bajar() y repetir `recoger`.")
+        print("Si VIDS.estado() dice que ya se bajaron: Chrome los dejó sin nombre o no los guardó. 1º `recoger <trabajo> --bytes id=bytes …` (los bytes están en VIDS.estado().bytes); 2º si siguen faltando, await VIDS.rebajar(\"id\") y repetir.")
         return 1
     print("TODO BAJADO. Recién ahora se puede cerrar la pestaña de Vids. Sigue: revisar_clips.py \"%s\"" % base)
     return 0
