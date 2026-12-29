@@ -798,6 +798,7 @@ class Tablero(http.server.BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def do_OPTIONS(self):
+        self.close_connection = True
         if not self._propio():
             return
         ok = urllib.parse.urlparse(self.path).path == "/api/vids" and self.headers.get("Origin") == self.VIDS_ORIGEN
@@ -836,13 +837,19 @@ class Tablero(http.server.BaseHTTPRequestHandler):
         return r({"ok": True, "id": cid, "bytes": largo})
 
     def do_POST(self):
+        # La conexión no se reutiliza nunca después de un POST: si se rechaza sin leer el cuerpo, lo que quedó sin
+        # leer no puede colarse como un pedido nuevo (saltándose el control de origen).
+        self.close_connection = True
         if not self._propio():
             return
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
+            cl = (self.headers.get("Content-Length") or "0").strip()
+            if self.headers.get("Transfer-Encoding") or not cl.isdigit():
+                return self._json({"error": "pedido mal formado"}, 400)
             if u.path == "/api/vids":
-                return self._vids(q, int(self.headers.get("Content-Length", "0") or 0))
+                return self._vids(q, int(cl))
             # solo desde la propia página del centro de control (ninguna otra web puede escribir)
             origen = urllib.parse.urlparse(self.headers.get("Origin", "")).hostname or ""
             if self.headers.get("Origin") and not (origen in ("localhost", "127.0.0.1") or origen.endswith(".localhost")):

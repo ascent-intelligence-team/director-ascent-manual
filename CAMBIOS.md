@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.5.1 · 29-12-2026
+
+- **Centro de control más seguro:** un pedido rechazado ya no deja la conexión abierta.
+
 ## 3.5.0 · 29-12-2026
 
 - **Los clips hablados dicen la frase entera y no hablan lento.** Los segundos se calculan con la voz de cada trabajo (se mide con los 2 clips de prueba). La revisión avisa si un clip termina pegado al final, para escuchar la última palabra.
